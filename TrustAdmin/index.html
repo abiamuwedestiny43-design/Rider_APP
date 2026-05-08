@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustDrive | Fleet Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map { height: 600px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .driver-marker { background: #006400; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; width: 30px; height: 30px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-80 bg-black text-white p-8 hidden md:block">
+            <h1 class="text-2xl font-black tracking-tighter text-green-500 mb-12">TRUSTDRIVE <span class="text-white">ADMIN</span></h1>
+            
+            <nav class="space-y-6">
+                <a href="#" class="flex items-center gap-4 text-green-500 font-bold"><span class="text-xl">📊</span> Dashboard</a>
+                <a href="#" class="flex items-center gap-4 text-gray-400 hover:text-white transition"><span class="text-xl">🚕</span> Live Fleet</a>
+                <a href="#" class="flex items-center gap-4 text-gray-400 hover:text-white transition"><span class="text-xl">👤</span> Captains</a>
+                <a href="#" class="flex items-center gap-4 text-gray-400 hover:text-white transition"><span class="text-xl">💸</span> Settlements</a>
+                <a href="#" class="flex items-center gap-4 text-gray-400 hover:text-white transition"><span class="text-xl">🛡️</span> Security Hub</a>
+            </nav>
+
+            <div class="mt-auto pt-20">
+                <div class="bg-gray-900 p-4 rounded-xl border border-gray-800">
+                    <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mb-1">System Status</p>
+                    <p class="text-sm font-bold flex items-center gap-2"><span class="w-2 h-2 bg-green-500 rounded-full"></span> All Systems Normal</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 overflow-y-auto">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h2 class="text-3xl font-black text-gray-900">Fleet Overview</h2>
+                    <p class="text-gray-500 mt-1">Real-time telemetry for Lagos City operations</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="bg-green-100 p-3 rounded-xl"><span class="text-2xl">🚕</span></div>
+                        <div>
+                            <p class="text-xs text-gray-400 font-bold uppercase">Active Drivers</p>
+                            <p class="text-xl font-black">1,248</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                        <div class="bg-blue-100 p-3 rounded-xl"><span class="text-2xl">🛣️</span></div>
+                        <div>
+                            <p class="text-xs text-gray-400 font-bold uppercase">Live Trips</p>
+                            <p class="text-xl font-black">432</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Map Area -->
+                <div class="lg:col-span-2">
+                    <div id="map"></div>
+                </div>
+
+                <!-- Live Feed -->
+                <div class="space-y-6">
+                    <h3 class="text-xl font-black">Safety Alerts</h3>
+                    <div class="space-y-4">
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl">
+                            <p class="text-red-800 font-bold text-sm">⚠️ Speeding Warning</p>
+                            <p class="text-xs text-red-600 mt-1">Captain Emeka O. (LSD 432 KT) exceeding 85km/h on Lekki-Epe Exp.</p>
+                        </div>
+                        <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-r-xl">
+                            <p class="text-orange-800 font-bold text-sm">🔄 Route Deviation</p>
+                            <p class="text-xs text-orange-600 mt-1">Rider Ayo B. trip redirected near Ozumba Mbadiwe Way.</p>
+                        </div>
+                        <div class="bg-white border border-gray-100 p-4 rounded-xl shadow-sm">
+                            <p class="text-gray-800 font-bold text-sm">✅ SOS Resolved</p>
+                            <p class="text-xs text-gray-500 mt-1">Incident #2412 marked resolved by Response Team Alpha.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-black mt-10">Revenue Stream</h3>
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                        <p class="text-gray-400 text-sm mb-2">Total Gross Volume (24h)</p>
+                        <p class="text-4xl font-black text-gray-900">₦2,450,200</p>
+                        <div class="w-full bg-gray-100 h-2 rounded-full mt-6">
+                            <div class="bg-green-500 h-full w-[75%] rounded-full"></div>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2 font-bold uppercase">75% of Daily Target Reached</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize Map
+        const map = L.map('map').setView([6.4589, 3.6015], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // Simulated Driver Markers
+        const drivers = [
+            { id: 1, lat: 6.4589, lng: 3.6015, name: 'Emeka O.' },
+            { id: 2, lat: 6.4450, lng: 3.5500, name: 'John D.' },
+            { id: 3, lat: 6.4367, lng: 3.5183, name: 'Sade A.' }
+        ];
+
+        drivers.forEach(d => {
+            const marker = L.marker([d.lat, d.lng], {
+                icon: L.divIcon({
+                    className: 'custom-div-icon',
+                    html: `<div class="driver-marker">🚕</div>`,
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                })
+            }).addTo(map);
+            marker.bindPopup(`<b>${d.name}</b><br>Status: Online`);
+        });
+    </script>
+</body>
+</html>

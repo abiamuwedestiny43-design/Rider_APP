@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "expo-camera": "^55.0.18",
+    "expo-contacts": "^55.0.14",
+    "expo-device": "~55.0.16",
+    "expo-secure-store": "~55.0.13",
+    "expo-sensors": "^55.0.14",
+    "react-native-maps-directions": "^1.9.0"
+  }
+}

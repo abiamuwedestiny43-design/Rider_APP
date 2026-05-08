@@ -1,0 +1,9 @@
+{
+  "extends": "../rider-app/node_modules/expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
