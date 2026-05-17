@@ -1,3 +1,5 @@
+'use client';
+
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';

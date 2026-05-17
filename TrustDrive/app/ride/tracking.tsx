@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -10,9 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Colors, BorderRadius } from '@/constants/Colors';
-import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from 'react-native-maps';
-import * as Notifications from 'expo-notifications';
+import MapView, { Marker, PROVIDER_GOOGLE, Polyline } from '@/components/MapViewWrapper';
 import { rideTracker, Telemetry } from '@/services/rideTracker';
+
+function loadNotifications() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return require('expo-notifications');
+  } catch {
+    return null;
+  }
+}
 import { mapStyleLight, mapStyleDark } from '@/constants/MapStyles';
 import { Accelerometer } from 'expo-sensors';
 import * as Battery from 'expo-battery';
@@ -47,9 +57,9 @@ export default function TrackingScreen() {
   const [showTripStart, setShowTripStart] = useState(false);
   const [adjustedFare, setAdjustedFare] = useState<number | null>(null);
   const mapRef = useRef<MapView>(null);
-  
+
   const isNight = new Date().getHours() >= 19 || new Date().getHours() < 6;
-  
+
   const updateStatus = useRideStore(state => state.updateStatus);
   const activeRide = useRideStore(state => state.activeRide);
   const pulse = new Animated.Value(1);
@@ -61,27 +71,29 @@ export default function TrackingScreen() {
       setTimeout(() => setStageIdx(2), 6000),
       setTimeout(() => setStageIdx(3), 10000),
     ];
-    
+
     // Cycle landmarks during the trip
     const landmarkInterval = setInterval(() => {
       setLandmarkIdx(prev => (prev + 1) % NIGERIAN_LANDMARKS.length);
     }, 5000);
 
-    // Initialize Notifications
-    Notifications.requestPermissionsAsync();
+    const notifications = loadNotifications();
+    if (notifications) {
+      notifications.requestPermissionsAsync();
+    }
 
     // Start Telemetry
     rideTracker.startTracking({ latitude: 0, longitude: 0, distanceToPickup: 0, etaMinutes: 0, speed: 0, heading: 0 }, async (data) => {
       setTelemetry(data);
-      
+
       // Dynamic Fare Adjustment (Simulate if traffic delay is long)
       if (data.speed < 10 && !adjustedFare) {
         setAdjustedFare(1200 + 150); // Add traffic surcharge
       }
 
       // Speeding Alert
-      if (data.speed > 80) {
-        Notifications.scheduleNotificationAsync({
+      if (data.speed > 80 && notifications) {
+        notifications.scheduleNotificationAsync({
           content: {
             title: "Safety Alert: Speeding",
             body: "Your captain is exceeding the safe speed limit. We've alerted him to slow down.",
@@ -91,8 +103,8 @@ export default function TrackingScreen() {
       }
 
       // Push notification if driver is near (< 200m)
-      if (data.distanceToPickup < 200 && data.distanceToPickup > 0) {
-        Notifications.scheduleNotificationAsync({
+      if (data.distanceToPickup < 200 && data.distanceToPickup > 0 && notifications) {
+        notifications.scheduleNotificationAsync({
           content: {
             title: "Driver is near!",
             body: "Your captain Emeka A. is arriving at your pickup location.",
@@ -171,7 +183,7 @@ export default function TrackingScreen() {
       const level = await Battery.getBatteryLevelAsync();
       const state = await Battery.getBatteryStateAsync();
       setBatteryLevel(level);
-      
+
       if (level <= 0.15 && state !== Battery.BatteryState.CHARGING) {
         setIsLowBattery(true);
       } else {
@@ -219,14 +231,14 @@ export default function TrackingScreen() {
         }}
       >
         {telemetry && (
-          <Marker 
+          <Marker
             coordinate={{ latitude: telemetry.latitude, longitude: telemetry.longitude }}
             rotation={telemetry.heading}
             anchor={{ x: 0.5, y: 0.5 }}
           >
-             <View style={styles.driverMarker}>
-                <Text style={styles.markerEmoji}>🚗</Text>
-             </View>
+            <View style={styles.driverMarker}>
+              <Text style={styles.markerEmoji}>🚗</Text>
+            </View>
           </Marker>
         )}
         <Marker coordinate={{ latitude: 6.4589, longitude: 3.6015 }} title="Pickup" />
@@ -234,15 +246,15 @@ export default function TrackingScreen() {
 
       <SafeAreaView style={styles.overlay} pointerEvents="box-none">
         <View style={styles.header}>
-           <View style={[styles.statusBox, telemetry?.isRecalculating && styles.statusBoxWarning]}>
-              <Text style={[styles.statusMain, telemetry?.isRecalculating && styles.statusMainWarning]}>
-                {telemetry?.isRecalculating ? 'Recalculating Route...' : (telemetry?.etaMinutes === 0 ? 'Driver has arrived' : 'Your driver is on the way')}
-              </Text>
-              <Text style={styles.statusSub}>
-                {telemetry?.speed && telemetry.speed < 10 ? '🚦 Heavy Traffic · ' : ''}
-                {telemetry ? `Arriving in ${telemetry.etaMinutes} mins · ${(telemetry.distanceToPickup / 1000).toFixed(1)} km` : 'Calculating ETA...'}
-              </Text>
-           </View>
+          <View style={[styles.statusBox, telemetry?.isRecalculating && styles.statusBoxWarning]}>
+            <Text style={[styles.statusMain, telemetry?.isRecalculating && styles.statusMainWarning]}>
+              {telemetry?.isRecalculating ? 'Recalculating Route...' : (telemetry?.etaMinutes === 0 ? 'Driver has arrived' : 'Your driver is on the way')}
+            </Text>
+            <Text style={styles.statusSub}>
+              {telemetry?.speed && telemetry.speed < 10 ? '🚦 Heavy Traffic · ' : ''}
+              {telemetry ? `Arriving in ${telemetry.etaMinutes} mins · ${(telemetry.distanceToPickup / 1000).toFixed(1)} km` : 'Calculating ETA...'}
+            </Text>
+          </View>
         </View>
 
         {telemetry && (
@@ -261,7 +273,7 @@ export default function TrackingScreen() {
           </View>
         )}
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.sosBtn}
           onPress={() => emergencyService.triggerSOS({
             driverName: 'Emeka A.',
@@ -271,7 +283,7 @@ export default function TrackingScreen() {
           <Text style={styles.sosText}>SOS</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.chatBtn}
           onPress={() => router.push('/ride/chat')}
         >
@@ -279,16 +291,16 @@ export default function TrackingScreen() {
         </TouchableOpacity>
 
         {showTripStart && (
-          <Animated.View 
-            entering={FadeIn.duration(500)} 
+          <Animated.View
+            entering={FadeIn.duration(500)}
             exiting={FadeOut.duration(500)}
             style={styles.tripStartOverlay}
           >
-             <View style={styles.checkCircle}>
-                <Text style={styles.checkIcon}>✓</Text>
-             </View>
-             <Text style={styles.tripStartTitle}>Trip Started!</Text>
-             <Text style={styles.tripStartSub}>Headed to {activeRide?.destination}</Text>
+            <View style={styles.checkCircle}>
+              <Text style={styles.checkIcon}>✓</Text>
+            </View>
+            <Text style={styles.tripStartTitle}>Trip Started!</Text>
+            <Text style={styles.tripStartSub}>Headed to {activeRide?.destination}</Text>
           </Animated.View>
         )}
 
@@ -359,28 +371,28 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFF' },
   map: { ...StyleSheet.absoluteFillObject },
   overlay: { ...StyleSheet.absoluteFillObject },
-  
+
   header: { padding: 16 },
-  statusBox: { 
-    backgroundColor: '#FFF', 
-    padding: 16, 
-    borderRadius: BorderRadius.xl, 
-    shadowColor: '#000', 
-    shadowOpacity: 0.1, 
-    shadowRadius: 10, 
-    elevation: 5 
+  statusBox: {
+    backgroundColor: '#FFF',
+    padding: 16,
+    borderRadius: BorderRadius.xl,
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5
   },
   statusMain: { fontSize: 18, fontWeight: '800', color: '#0A0A0A' },
   statusMainWarning: { color: '#FF9800' },
   statusBoxWarning: { borderColor: '#FF9800', borderWidth: 2 },
   statusSub: { fontSize: 14, color: '#666', marginTop: 4 },
 
-  driverMarker: { 
-    width: 40, 
-    height: 40, 
-    backgroundColor: '#FFF', 
-    borderRadius: 20, 
-    alignItems: 'center', 
+  driverMarker: {
+    width: 40,
+    height: 40,
+    backgroundColor: '#FFF',
+    borderRadius: 20,
+    alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
     shadowOpacity: 0.2,
@@ -458,7 +470,7 @@ const styles = StyleSheet.create({
 
   cancelBtn: { alignItems: 'center', padding: 10 },
   cancelText: { fontSize: 14, color: '#888', textDecorationLine: 'underline' },
-  
+
   bumpBadge: {
     position: 'absolute',
     top: 40,

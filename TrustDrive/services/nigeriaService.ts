@@ -1,4 +1,14 @@
-import { NIGERIA_STATES, NigeriaState, LGA, NIGERIA_MARKETS, Market } from '@/constants/NigeriaData';
+import { NIGERIA_STATES, NigeriaState, LGA, NIGERIA_MARKETS, Market, NIGERIA_COMMUNITIES, Community, NIGERIA_STREETS, Street } from '@/constants/NigeriaData';
+
+type LocationType = 'LGA' | 'Community' | 'Street' | 'Market';
+
+export type LocationResult = {
+  type: LocationType;
+  label: string;
+  detail: string;
+  state: string;
+  coords: { lat: number; lng: number };
+};
 
 class NigeriaService {
   /**
@@ -8,22 +18,86 @@ class NigeriaService {
     return NIGERIA_STATES;
   }
 
+  private normalizeSearchText(text: string) {
+    return text.trim().toLowerCase();
+  }
+
+  private matchesSearch(queryTerms: string[], candidate: string) {
+    return queryTerms.every(term => candidate.includes(term));
+  }
+
   /**
-   * Searches for LGAs or cities across all states.
+   * Searches for LGAs, communities, streets, and markets across all states.
    */
-  searchCities(query: string): { state: string, city: LGA }[] {
-    const results: { state: string, city: LGA }[] = [];
-    const lowerQuery = query.toLowerCase();
+  searchLocations(query: string): LocationResult[] {
+    const normalizedQuery = this.normalizeSearchText(query);
+    if (!normalizedQuery) return [];
+
+    const searchTerms = normalizedQuery.split(/\s+/);
+    const matches = new Map<string, LocationResult>();
+
+    const pushMatch = (item: LocationResult) => {
+      const key = `${item.type}::${item.state}::${item.label}`;
+      if (!matches.has(key)) {
+        matches.set(key, item);
+      }
+    };
 
     NIGERIA_STATES.forEach(state => {
       state.lgas.forEach(lga => {
-        if (lga.name.toLowerCase().includes(lowerQuery)) {
-          results.push({ state: state.name, city: lga });
+        const candidate = `${lga.name} ${state.name}`.toLowerCase();
+        if (this.matchesSearch(searchTerms, candidate)) {
+          pushMatch({
+            type: 'LGA',
+            label: lga.name,
+            detail: `${state.name} State`,
+            state: state.name,
+            coords: { lat: lga.lat, lng: lga.lng }
+          });
         }
       });
     });
 
-    return results.slice(0, 10); // Limit to top 10 results
+    NIGERIA_COMMUNITIES.forEach(community => {
+      const candidate = `${community.name} ${community.lga} ${community.state}`.toLowerCase();
+      if (this.matchesSearch(searchTerms, candidate)) {
+        pushMatch({
+          type: 'Community',
+          label: community.name,
+          detail: `${community.lga}, ${community.state}`,
+          state: community.state,
+          coords: { lat: community.lat, lng: community.lng }
+        });
+      }
+    });
+
+    NIGERIA_STREETS.forEach(street => {
+      const candidate = `${street.name} ${street.community} ${street.lga} ${street.state}`.toLowerCase();
+      if (this.matchesSearch(searchTerms, candidate)) {
+        pushMatch({
+          type: 'Street',
+          label: `${street.name}, ${street.community}`,
+          detail: `${street.lga}, ${street.state}`,
+          state: street.state,
+          coords: { lat: street.lat, lng: street.lng }
+        });
+      }
+    });
+
+    NIGERIA_MARKETS.forEach(market => {
+      const candidate = `${market.name} ${market.lga} ${market.state}`.toLowerCase();
+      if (this.matchesSearch(searchTerms, candidate)) {
+        pushMatch({
+          type: 'Market',
+          label: market.name,
+          detail: `${market.lga}, ${market.state}`,
+          state: market.state,
+          coords: { lat: market.lat, lng: market.lng }
+        });
+      }
+    });
+
+    return Array.from(matches.values()).slice(0, 15);
   }
 
   /**
@@ -31,8 +105,8 @@ class NigeriaService {
    */
   searchMarkets(query: string): Market[] {
     const lowerQuery = query.toLowerCase();
-    return NIGERIA_MARKETS.filter(m => 
-      m.name.toLowerCase().includes(lowerQuery) || 
+    return NIGERIA_MARKETS.filter(m =>
+      m.name.toLowerCase().includes(lowerQuery) ||
       m.state.toLowerCase().includes(lowerQuery)
     ).slice(0, 5);
   }

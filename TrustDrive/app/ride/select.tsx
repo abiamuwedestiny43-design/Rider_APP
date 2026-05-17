@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
   View,
@@ -12,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Colors, BorderRadius } from '@/constants/Colors';
 import { matchingService } from '@/services/matchingService';
-import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from '@/components/MapViewWrapper';
 import * as Animated from 'react-native-reanimated';
 import { useAnimatedStyle, withRepeat, withTiming, withSequence } from 'react-native-reanimated';
 
@@ -55,44 +57,44 @@ export default function SelectRideScreen() {
   }));
 
   const OPTIONS: VehicleOption[] = [
-    { 
-      id: 'comfort', 
-      name: 'TrustDrive Comfort', 
-      type: 'car', 
-      capacity: 4, 
-      eta: '3 min away', 
-      time: '11:45 PM', 
-      price: '₦2,450.00', 
+    {
+      id: 'comfort',
+      name: 'TrustDrive Comfort',
+      type: 'car',
+      capacity: 4,
+      eta: '3 min away',
+      time: '11:45 PM',
+      price: '₦2,450.00',
       isFaster: true,
       emoji: '🚗'
     },
-    { 
-      id: 'bike', 
-      name: 'TrustBike', 
-      type: 'bike', 
-      capacity: 1, 
-      eta: '2 min away', 
-      time: '11:44 PM', 
+    {
+      id: 'bike',
+      name: 'TrustBike',
+      type: 'bike',
+      capacity: 1,
+      eta: '2 min away',
+      time: '11:44 PM',
       price: '₦1,200.00',
       emoji: '🏍️'
     },
-    { 
-      id: 'share', 
-      name: 'TrustShare', 
-      type: 'car', 
-      capacity: 2, 
-      eta: '5 min away', 
-      time: '11:47 PM', 
+    {
+      id: 'share',
+      name: 'TrustShare',
+      type: 'car',
+      capacity: 2,
+      eta: '5 min away',
+      time: '11:47 PM',
       price: '₦1,800.00',
       emoji: '👥'
     },
-    { 
-      id: 'premium', 
-      name: 'TrustXL', 
-      type: 'car', 
-      capacity: 6, 
-      eta: '6 min away', 
-      time: '11:48 PM', 
+    {
+      id: 'premium',
+      name: 'TrustXL',
+      type: 'car',
+      capacity: 6,
+      eta: '6 min away',
+      time: '11:48 PM',
       price: '₦3,850.00',
       emoji: '🚙'
     },
@@ -134,11 +136,11 @@ export default function SelectRideScreen() {
             </View>
           </Marker>
           <Marker coordinate={DEST_COORDS} title="Destination">
-             <View style={[styles.markerContainer, styles.markerDest]}>
-                <View style={styles.markerSquare} />
-             </View>
+            <View style={[styles.markerContainer, styles.markerDest]}>
+              <View style={styles.markerSquare} />
+            </View>
           </Marker>
-          
+
           {/* Simulated Polyline */}
           <Polyline
             coordinates={[PICKUP_COORDS, DEST_COORDS]}
@@ -149,18 +151,18 @@ export default function SelectRideScreen() {
 
         {/* Address Bubbles Overlay */}
         <View style={styles.addressBubbles}>
-           <View style={styles.bubble}>
-              <Text style={styles.bubbleText}>Victoria Island, Lagos</Text>
-           </View>
-           <View style={[styles.bubble, styles.bubbleDest]}>
-              <Text style={styles.bubbleText}>Lekki Phase 1</Text>
-           </View>
+          <View style={styles.bubble}>
+            <Text style={styles.bubbleText}>Victoria Island, Lagos</Text>
+          </View>
+          <View style={[styles.bubble, styles.bubbleDest]}>
+            <Text style={styles.bubbleText}>Lekki Phase 1</Text>
+          </View>
         </View>
       </View>
 
       <View style={styles.sheet}>
         <Text style={styles.sheetTitle}>Choose a ride</Text>
-        
+
         <ScrollView style={styles.optionsList} showsVerticalScrollIndicator={false}>
           {OPTIONS.map((opt) => (
             <TouchableOpacity
@@ -174,8 +176,8 @@ export default function SelectRideScreen() {
             >
               <View style={styles.optionLeft}>
                 <View style={styles.iconBox}>
-                   <Text style={styles.iconEmoji}>{opt.emoji}</Text>
-                   {opt.id === 'comfort' && <Text style={styles.sparkles}>✨</Text>}
+                  <Text style={styles.iconEmoji}>{opt.emoji}</Text>
+                  {opt.id === 'comfort' && <Text style={styles.sparkles}>✨</Text>}
                 </View>
                 <View style={styles.optionInfo}>
                   <View style={styles.nameRow}>
@@ -185,7 +187,7 @@ export default function SelectRideScreen() {
                   <Text style={styles.etaText}>{opt.time} · {opt.eta}</Text>
                   {opt.isFaster && (
                     <View style={styles.fasterBadge}>
-                       <Text style={styles.fasterText}>⚡ Faster</Text>
+                      <Text style={styles.fasterText}>⚡ Faster</Text>
                     </View>
                   )}
                 </View>
@@ -199,7 +201,7 @@ export default function SelectRideScreen() {
         <TouchableOpacity style={styles.paymentSelector}>
           <View style={styles.paymentLeft}>
             <View style={styles.paymentIcon}>
-               <Text style={styles.paymentEmoji}>💳</Text>
+              <Text style={styles.paymentEmoji}>💳</Text>
             </View>
             <Text style={styles.paymentName}>TrustDrive Wallet</Text>
           </View>
@@ -213,12 +215,12 @@ export default function SelectRideScreen() {
 
       {isMatching && (
         <View style={styles.radarOverlay}>
-           <View style={styles.radarRing}>
-             <Animated.View style={[styles.radarCircle, pulseStyle]} />
-             <Animated.View style={[styles.radarCircle, pulseStyle, { animationDelay: '0.5s' } as any]} />
-             <Text style={styles.radarEmoji}>{OPTIONS.find(o => o.id === selectedId)?.emoji}</Text>
-           </View>
-           <Text style={styles.radarText}>Connecting to Captain...</Text>
+          <View style={styles.radarRing}>
+            <Animated.View style={[styles.radarCircle, pulseStyle]} />
+            <Animated.View style={[styles.radarCircle, pulseStyle, { animationDelay: '0.5s' } as any]} />
+            <Text style={styles.radarEmoji}>{OPTIONS.find(o => o.id === selectedId)?.emoji}</Text>
+          </View>
+          <Text style={styles.radarText}>Connecting to Captain...</Text>
         </View>
       )}
     </SafeAreaView>
@@ -301,7 +303,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: '#0A0A0A',
   },
-  
+
   optionsList: { flex: 1 },
   optionItem: {
     flexDirection: 'row',
@@ -327,13 +329,13 @@ const styles = StyleSheet.create({
   },
   iconEmoji: { fontSize: 32 },
   sparkles: { position: 'absolute', top: -10, right: 0, fontSize: 14 },
-  
+
   optionInfo: { flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   optionName: { fontSize: 16, fontWeight: '700', color: '#0A0A0A' },
   capacity: { fontSize: 12, fontWeight: '600', color: '#666' },
   etaText: { fontSize: 13, color: '#666', marginTop: 2 },
-  
+
   fasterBadge: {
     backgroundColor: '#2F80ED',
     paddingHorizontal: 8,
@@ -343,7 +345,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   fasterText: { color: '#FFF', fontSize: 10, fontWeight: '800' },
-  
+
   priceText: { fontSize: 16, fontWeight: '800', color: '#0A0A0A' },
 
   paymentSelector: {

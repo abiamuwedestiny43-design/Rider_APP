@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
   View,
@@ -11,40 +13,34 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Colors, BorderRadius } from '@/constants/Colors';
-import { nigeriaService } from '@/services/nigeriaService';
-import { LGA, Market } from '@/constants/NigeriaData';
+import { nigeriaService, LocationResult } from '@/services/nigeriaService';
+import { Market } from '@/constants/NigeriaData';
 import * as Location from 'expo-location';
 import { locationService } from '@/services/locationService';
 
 export default function DestinationScreen() {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<{ state: string, city: LGA, isMarket?: boolean }[]>([]);
+  const [results, setResults] = useState<LocationResult[]>([]);
   const [isLocating, setIsLocating] = useState(false);
 
   const handleSearch = (text: string) => {
     setQuery(text);
     if (text.length > 1) {
-      const cityResults = nigeriaService.searchCities(text);
-      const marketResults = nigeriaService.searchMarkets(text).map(m => ({
-        state: m.state,
-        city: { name: m.name, lat: m.lat, lng: m.lng },
-        isMarket: true
-      }));
-      setResults([...cityResults, ...marketResults]);
+      const searchResults = nigeriaService.searchLocations(text);
+      setResults(searchResults);
     } else {
       setResults([]);
     }
   };
 
-  const selectDestination = (item: { state: string, city: LGA }) => {
-    // Navigate to vehicle selection with the chosen destination
+  const selectDestination = (item: LocationResult) => {
     router.push({
       pathname: '/ride/select',
-      params: { 
-        destName: item.city.name,
+      params: {
+        destName: item.label,
         destState: item.state,
-        destLat: item.city.lat,
-        destLng: item.city.lng
+        destLat: item.coords.lat,
+        destLng: item.coords.lng
       }
     });
   };
@@ -61,7 +57,7 @@ export default function DestinationScreen() {
     try {
       let location = await Location.getCurrentPositionAsync({});
       const address = await locationService.reverseGeocode(
-        location.coords.latitude, 
+        location.coords.latitude,
         location.coords.longitude
       );
 
@@ -95,7 +91,7 @@ export default function DestinationScreen() {
           <View style={styles.dot} />
           <TextInput
             style={styles.input}
-            placeholder="Search state or city in Nigeria..."
+            placeholder="Search state, city, community or street in Nigeria..."
             value={query}
             onChangeText={handleSearch}
             autoFocus
@@ -106,18 +102,21 @@ export default function DestinationScreen() {
       {results.length > 0 ? (
         <FlatList
           data={results}
-          keyExtractor={(item) => `${item.state}-${item.city.name}`}
+          keyExtractor={(item) => `${item.type}-${item.state}-${item.label}`}
           renderItem={({ item }) => (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.resultItem}
               onPress={() => selectDestination(item)}
             >
               <View style={styles.resultIconBox}>
                 <Text style={styles.resultIcon}>📍</Text>
               </View>
-              <View>
-                <Text style={styles.cityName}>{item.city.name}</Text>
-                <Text style={styles.stateName}>{item.state}, Nigeria</Text>
+              <View style={styles.resultTextWrapper}>
+                <View style={styles.resultTitleRow}>
+                  <Text style={styles.cityName}>{item.label}</Text>
+                  <Text style={styles.locationType}>{item.type}</Text>
+                </View>
+                <Text style={styles.stateName}>{item.detail}</Text>
               </View>
             </TouchableOpacity>
           )}
@@ -125,54 +124,62 @@ export default function DestinationScreen() {
         />
       ) : (
         <ScrollView style={styles.popularSection}>
-          <TouchableOpacity 
-            style={[styles.currentLocBtn, isLocating && { opacity: 0.7 }]} 
+          <TouchableOpacity
+            style={[styles.currentLocBtn, isLocating && { opacity: 0.7 }]}
             onPress={useCurrentLocation}
             disabled={isLocating}
           >
-             <View style={styles.currentLocIconBox}>
-                <Text style={styles.currentLocIcon}>{isLocating ? '⌛' : '🎯'}</Text>
-             </View>
-             <Text style={styles.currentLocText}>
-                {isLocating ? 'Locating...' : 'Use Current Location'}
-             </Text>
+            <View style={styles.currentLocIconBox}>
+              <Text style={styles.currentLocIcon}>{isLocating ? '⌛' : '🎯'}</Text>
+            </View>
+            <Text style={styles.currentLocText}>
+              {isLocating ? 'Locating...' : 'Use Current Location'}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.savedSection}>
-             <TouchableOpacity style={styles.savedItem} onPress={() => handleSearch('Ikeja')}>
-                <View style={styles.savedIconBox}><Text style={styles.savedIcon}>🏠</Text></View>
-                <Text style={styles.savedLabel}>Home</Text>
-             </TouchableOpacity>
-             <TouchableOpacity style={styles.savedItem} onPress={() => handleSearch('Lekki')}>
-                <View style={styles.savedIconBox}><Text style={styles.savedIcon}>💼</Text></View>
-                <Text style={styles.savedLabel}>Work</Text>
-             </TouchableOpacity>
+            <TouchableOpacity style={styles.savedItem} onPress={() => handleSearch('Ikeja')}>
+              <View style={styles.savedIconBox}><Text style={styles.savedIcon}>🏠</Text></View>
+              <Text style={styles.savedLabel}>Home</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.savedItem} onPress={() => handleSearch('Lekki')}>
+              <View style={styles.savedIconBox}><Text style={styles.savedIcon}>💼</Text></View>
+              <Text style={styles.savedLabel}>Work</Text>
+            </TouchableOpacity>
           </View>
 
           <Text style={styles.sectionTitle}>Popular Markets (Iya Oloja)</Text>
           {nigeriaService.getPopularMarkets().map(market => (
-            <TouchableOpacity 
-              key={market.name} 
-              style={styles.popularItem} 
-              onPress={() => selectDestination({ state: market.state, city: market })}
+            <TouchableOpacity
+              key={market.name}
+              style={styles.popularItem}
+              onPress={() => router.push({
+                pathname: '/ride/select',
+                params: {
+                  destName: market.name,
+                  destState: market.state,
+                  destLat: market.lat,
+                  destLng: market.lng,
+                }
+              })}
             >
-               <Text style={styles.popularIcon}>🛒</Text>
-               <Text style={styles.popularText}>{market.name}, {market.state}</Text>
+              <Text style={styles.popularIcon}>🛒</Text>
+              <Text style={styles.popularText}>{market.name}, {market.state}</Text>
             </TouchableOpacity>
           ))}
 
           <Text style={styles.sectionTitle}>Popular Cities</Text>
           <TouchableOpacity style={styles.popularItem} onPress={() => handleSearch('Lekki')}>
-             <Text style={styles.popularIcon}>🏙️</Text>
-             <Text style={styles.popularText}>Lekki Phase 1, Lagos</Text>
+            <Text style={styles.popularIcon}>🏙️</Text>
+            <Text style={styles.popularText}>Lekki Phase 1, Lagos</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.popularItem} onPress={() => handleSearch('Ikeja')}>
-             <Text style={styles.popularIcon}>🏢</Text>
-             <Text style={styles.popularText}>Ikeja City Mall, Lagos</Text>
+            <Text style={styles.popularIcon}>🏢</Text>
+            <Text style={styles.popularText}>Ikeja City Mall, Lagos</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.popularItem} onPress={() => handleSearch('Abuja')}>
-             <Text style={styles.popularIcon}>🏛️</Text>
-             <Text style={styles.popularText}>Central Area, Abuja</Text>
+            <Text style={styles.popularIcon}>🏛️</Text>
+            <Text style={styles.popularText}>Central Area, Abuja</Text>
           </TouchableOpacity>
         </ScrollView>
       )}
@@ -219,6 +226,9 @@ const styles = StyleSheet.create({
   },
   resultIconBox: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F0F0F0', alignItems: 'center', justifyContent: 'center' },
   resultIcon: { fontSize: 18 },
+  resultTextWrapper: { flex: 1 },
+  resultTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  locationType: { fontSize: 11, fontWeight: '700', color: '#555', textTransform: 'uppercase' },
   cityName: { fontSize: 16, fontWeight: '700', color: '#0A0A0A' },
   stateName: { fontSize: 13, color: '#666', marginTop: 2 },
 
@@ -229,10 +239,10 @@ const styles = StyleSheet.create({
   savedLabel: { fontSize: 14, fontWeight: '700', color: '#0A0A0A' },
 
   popularSection: { flex: 1, padding: 20 },
-  currentLocBtn: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    gap: 14, 
+  currentLocBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
     marginBottom: 30,
     backgroundColor: '#F0FFF4',
     padding: 16,

@@ -1,4 +1,6 @@
-import React, { useState, useRef } from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,10 +8,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  Image,
   Platform,
-  StatusBar,
 } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -25,19 +26,19 @@ const Header = () => (
       <Text style={styles.greeting}>Good Evening, Rider</Text>
       <Text style={styles.subGreeting}>Where are we heading tonight? 🌙</Text>
     </View>
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.safetyShield}
       onPress={() => router.push('/onboarding/safety')}
     >
-       <Text style={styles.shieldIcon}>🛡️</Text>
-       <Text style={styles.shieldText}>Safety</Text>
+      <Text style={styles.shieldIcon}>🛡️</Text>
+      <Text style={styles.shieldText}>Safety</Text>
     </TouchableOpacity>
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.driverSwitch}
       onPress={() => router.push('/driver/dashboard')}
     >
-       <Text style={styles.switchIcon}>🚕</Text>
-       <Text style={styles.switchText}>Driver Mode</Text>
+      <Text style={styles.switchIcon}>🚕</Text>
+      <Text style={styles.switchText}>Driver Mode</Text>
     </TouchableOpacity>
   </View>
 );
@@ -87,10 +88,10 @@ const WhereToBar = () => (
       <Text style={styles.searchIcon}>🔍</Text>
     </View>
     <Text style={styles.searchPlaceholder}>Where to?</Text>
-    <TouchableOpacity style={styles.nowChip}>
+    <View style={styles.nowChip}>
       <Text style={styles.nowChipText}>🕐  Now</Text>
       <Text style={styles.nowChevron}>▾</Text>
-    </TouchableOpacity>
+    </View>
   </TouchableOpacity>
 );
 
@@ -124,7 +125,7 @@ const PromoBanner = () => (
         <Text style={styles.promoSubtitle}>
           Safe, affordable rides in Lagos, Abuja, PH & more
         </Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.promoCta}
           onPress={() => router.push('/ride/matching')}
         >
@@ -177,7 +178,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar style="dark" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -187,24 +188,24 @@ export default function HomeScreen() {
         <ModeTabs active={activeMode} onChange={setActiveMode} />
 
         {activeRide && (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.activeRideCard}
             onPress={() => router.push('/ride/tracking')}
           >
-             <View style={styles.activeRideTop}>
-                <View>
-                   <Text style={styles.activeRideTitle}>Active Trip · {activeRide.status === 'matched' ? 'Captain is on the way' : 'On Trip'}</Text>
-                   <Text style={styles.activeRideDriver}>{activeRide.driverName} · {activeRide.vehicle}</Text>
-                </View>
-                <View style={styles.otpBox}>
-                   <Text style={styles.otpLabel}>OTP</Text>
-                   <Text style={styles.otpValue}>{activeRide.otp}</Text>
-                </View>
-             </View>
-             <View style={styles.activeRideBottom}>
-                <Text style={styles.activeRideSub}>Share this OTP with captain to start the ride</Text>
-                <Text style={styles.activeRidePlate}>{activeRide.plate}</Text>
-             </View>
+            <View style={styles.activeRideTop}>
+              <View>
+                <Text style={styles.activeRideTitle}>Active Trip · {activeRide.status === 'matched' ? 'Captain is on the way' : 'On Trip'}</Text>
+                <Text style={styles.activeRideDriver}>{activeRide.driverName} · {activeRide.vehicle}</Text>
+              </View>
+              <View style={styles.otpBox}>
+                <Text style={styles.otpLabel}>OTP</Text>
+                <Text style={styles.otpValue}>{activeRide.otp}</Text>
+              </View>
+            </View>
+            <View style={styles.activeRideBottom}>
+              <Text style={styles.activeRideSub}>Share this OTP with captain to start the ride</Text>
+              <Text style={styles.activeRidePlate}>{activeRide.plate}</Text>
+            </View>
           </TouchableOpacity>
         )}
 
@@ -240,26 +241,26 @@ const styles = StyleSheet.create({
   },
   greeting: { fontSize: 22, fontWeight: '900', color: '#0A0A0A' },
   subGreeting: { fontSize: 13, color: '#666', marginTop: 4 },
-  safetyShield: { 
-    backgroundColor: '#E8F5E9', 
-    paddingHorizontal: 12, 
-    paddingVertical: 8, 
-    borderRadius: 20, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
+  safetyShield: {
+    backgroundColor: '#E8F5E9',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
     borderWidth: 1,
     borderColor: '#C6F6D5',
   },
   shieldIcon: { fontSize: 16 },
   shieldText: { fontSize: 12, fontWeight: '800', color: '#006400' },
-  driverSwitch: { 
-    backgroundColor: '#F0F0F0', 
-    paddingHorizontal: 12, 
-    paddingVertical: 8, 
-    borderRadius: 20, 
-    flexDirection: 'row', 
-    alignItems: 'center', 
+  driverSwitch: {
+    backgroundColor: '#F0F0F0',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
     borderWidth: 1,
     borderColor: '#E0E0E0',

@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import {
   View,
@@ -11,8 +13,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Colors, BorderRadius, NigeriaConfig } from '@/constants/Colors';
 import { router } from 'expo-router';
-import * as Notifications from 'expo-notifications';
 import * as Device from 'expo-device';
+
+function loadNotifications() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return require('expo-notifications');
+  } catch {
+    return null;
+  }
+}
 
 const MENU_SECTIONS = [
   {
@@ -122,7 +132,7 @@ export default function AccountScreen() {
                         value={false}
                         trackColor={{ false: '#DDD', true: Colors.brand.primary }}
                         thumbColor="#fff"
-                        onValueChange={() => {}}
+                        onValueChange={() => { }}
                       />
                     ) : (
                       <Text style={styles.menuArrow}>›</Text>
@@ -146,7 +156,9 @@ export default function AccountScreen() {
         <TouchableOpacity
           style={styles.testBtn}
           onPress={async () => {
-            await Notifications.scheduleNotificationAsync({
+            const notifications = loadNotifications();
+            if (!notifications) return;
+            await notifications.scheduleNotificationAsync({
               content: {
                 title: "Driver Arrived! 🚗",
                 body: "Emeka is waiting for you at the pickup point.",

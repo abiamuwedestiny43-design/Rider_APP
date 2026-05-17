@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
   View,
@@ -10,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Colors, BorderRadius, FareConfig } from '@/constants/Colors';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker } from '@/components/MapViewWrapper';
 
 const RIDE_OPTIONS = [
   {
@@ -56,7 +58,7 @@ const PAYMENT_OPTIONS = ['💳 Card', '📱 OPay', '🏦 Transfer', '💵 Cash']
 export default function ConfirmRideScreen() {
   const [selected, setSelected] = useState('standard');
   const [payment, setPayment] = useState('💵 Cash');
-  
+
   const params = useLocalSearchParams();
   const destName = params.destName as string || 'Victoria Island';
   const destAddress = params.destAddress as string || 'Lagos, Nigeria';
@@ -79,18 +81,18 @@ export default function ConfirmRideScreen() {
             longitudeDelta: 0.05,
           }}
         >
-          <Marker 
-            coordinate={{ latitude: destLat, longitude: destLng }} 
+          <Marker
+            coordinate={{ latitude: destLat, longitude: destLng }}
             title={destName}
             description={destAddress}
           />
         </MapView>
-        
+
         {/* Destination Summary Overlay */}
         <View style={styles.mapOverlay}>
           <Text style={styles.mapLabel} numberOfLines={1}>To: {destName}</Text>
           {reason && (
-             <Text style={styles.mapReason}>✨ {reason}</Text>
+            <Text style={styles.mapReason}>✨ {reason}</Text>
           )}
         </View>
 
